@@ -273,7 +273,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button class="lnk" id="aHave"></button>
     </div>
     <div id="stCode" hidden>
-      <input id="aOtp" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="0000 0000">
+      <input id="aOtp" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="0000 0000 00">
       <button class="b ok" id="aGo"></button>
       <a class="b wa" id="aWa" target="_blank" rel="noopener">WhatsApp</a>
       <button class="lnk" id="aChg"></button>
@@ -290,7 +290,7 @@ const COLORS=["#19c3ff","#3b6bff","#b04dff","#ff3fb4","#ff3b55","#ffb21a","#2ee5
 
 /* ---------- i18n ---------- */
 const L={
-en:{badHint:m=>`Check that this email is exactly the one you registered with: <b>${m}</b>. If not, tap "Change email". Also check that your phone date and time are correct.`,aT2:"LOCKED",stReg:"STEP 1 · YOUR DETAILS",stCode:"STEP 2 · ACTIVATION CODE",noteReg:"📩 Enter your real Gmail: your activation code will be sent to this email.",noteCode:m=>`📩 Your 8-digit code will be sent to <b>${m}</b>. Check your inbox (and Spam), then enter it here.`,first:"First name",last:"Last name",phone:"Phone (WhatsApp)",reg:"Send my request",have:"I already have a code",chg:"Change Gmail",verify:"Activate",wa:"Help on WhatsApp",needName:"Enter your first and last name.",badMail:"Enter a valid Gmail.",sending:"Sending…",net:"No internet. Connect to send your request.",badOtp:"Wrong code for this Gmail.",expired:"Your period has ended. Ask Simo for a new code.",okA:d=>`✔ Activated${d?" until "+d:" for life"}`,owner:"Licence",until:"Valid until",life:"Lifetime",waMsg:(n,m)=>`Salam Simo, this is ${n}. I want to activate Pad Simo 2027. My Gmail: ${m}`,aWait:s=>`Too many tries. Wait ${s} s.`,ended:"PERIOD ENDED",regT:"REGISTERS",kits:"kits",rename:"Style name",regNote:"10 registers, one per style. Each register holds up to 12 kits (tempos).",maxK:"12 kits max per register",power:"PRESS POWER",keys:"Keyboard: 1–9 pads · Space stop · ← → kits · ↑ ↓ registers",ready:"READY",play:"PLAY",wait:"ARMED",kit:"KIT",loading:"Loading…",
+en:{blocked:"🔒 This app has been locked. Ask Simo for a new code on WhatsApp.",retry:"🔄 Try again",waLock:m=>`Hello, my PAD SIMO 2027 app got locked. Can you give me a new code?\nEmail: ${m}`,badHint:m=>`Check that this email is exactly the one you registered with: <b>${m}</b>. If not, tap "Change email". Also check that your phone date and time are correct.`,aT2:"LOCKED",stReg:"STEP 1 · YOUR DETAILS",stCode:"STEP 2 · ACTIVATION CODE",noteReg:"📩 Enter your real Gmail: your activation code will be sent to this email.",noteCode:m=>`📩 Your 8-digit code will be sent to <b>${m}</b>. Check your inbox (and Spam), then enter it here.`,first:"First name",last:"Last name",phone:"Phone (WhatsApp)",reg:"Send my request",have:"I already have a code",chg:"Change Gmail",verify:"Activate",wa:"Help on WhatsApp",needName:"Enter your first and last name.",badMail:"Enter a valid Gmail.",sending:"Sending…",net:"No internet. Connect to send your request.",badOtp:"Wrong code for this Gmail.",expired:"Your period has ended. Ask Simo for a new code.",okA:d=>`✔ Activated${d?" until "+d:" for life"}`,owner:"Licence",until:"Valid until",life:"Lifetime",waMsg:(n,m)=>`Salam Simo, this is ${n}. I want to activate Pad Simo 2027. My Gmail: ${m}`,aWait:s=>`Too many tries. Wait ${s} s.`,ended:"PERIOD ENDED",regT:"REGISTERS",kits:"kits",rename:"Style name",regNote:"10 registers, one per style. Each register holds up to 12 kits (tempos).",maxK:"12 kits max per register",power:"PRESS POWER",keys:"Keyboard: 1–9 pads · Space stop · ← → kits · ↑ ↓ registers",ready:"READY",play:"PLAY",wait:"ARMED",kit:"KIT",loading:"Loading…",
  boot1:"PAD SIMO 2027",boot2:"SYSTEM READY",cantRead:"Can't read this file. Try WAV or MP3.",loadingF:"Loading ",
  tempoWarn:(a,b)=>`Kit is ${a} BPM, transport runs at ${b}`,editOn:"EDIT: tap a pad to set it up, tap the screen for tempo",editOff:"EDIT off",
  pad:"PAD",load:"Load loop (wav, mp3, mp4…)",change:"Replace file",name:"Name",mode:"Mode",loop:"Loop",one:"One-shot",len:"Length",beats:"beats",bars:"bars",
@@ -304,7 +304,7 @@ en:{badHint:m=>`Check that this email is exactly the one you registered with: <b
  actT:"ACTIVATION",actNote:n=>`Demo: ${n} pads and one kit. Send your <b>device code</b> and <b>Gmail</b> to Simo to get your activation code.`,
  copy:"Copy device code",copied:"Copied ✔",copyMan:"Copy it by hand",gmail:"Gmail",codePh:"Paste activation code",back:"Back",
  both:"Enter Gmail and code.",okAct:"✔ Activated. Enjoy!",bad:"Wrong code. Check the Gmail and paste the whole code.",cantSave:"Storage unavailable: loops will be lost when you close."},
-fr:{badHint:m=>`Vérifie que cet e-mail est exactement celui de ton inscription : <b>${m}</b>. Sinon, appuie sur « Changer d'e-mail ». Vérifie aussi la date et l'heure de ton téléphone.`,aT2:"VERROUILLÉ",stReg:"ÉTAPE 1 · TES INFOS",stCode:"ÉTAPE 2 · CODE D'ACTIVATION",noteReg:"📩 Entre ton vrai Gmail : ton code d'activation sera envoyé sur cet e-mail.",noteCode:m=>`📩 Ton code à 8 chiffres sera envoyé sur <b>${m}</b>. Regarde ta boîte mail (et les Spams), puis entre-le ici.`,first:"Prénom",last:"Nom",phone:"Téléphone (WhatsApp)",reg:"Envoyer ma demande",have:"J'ai déjà un code",chg:"Changer de Gmail",verify:"Activer",wa:"Aide sur WhatsApp",needName:"Entre ton prénom et ton nom.",badMail:"Entre un Gmail valide.",sending:"Envoi…",net:"Pas d'internet. Connecte-toi pour envoyer ta demande.",badOtp:"Code incorrect pour ce Gmail.",expired:"Ta période est terminée. Demande un nouveau code à Simo.",okA:d=>`✔ Activé${d?" jusqu'au "+d:" à vie"}`,owner:"Licence",until:"Valable jusqu'au",life:"À vie",waMsg:(n,m)=>`Salam Simo, je suis ${n}. Je veux activer Pad Simo 2027. Mon Gmail : ${m}`,aWait:s=>`Trop d'essais. Attends ${s} s.`,ended:"PÉRIODE TERMINÉE",regT:"REGISTRES",kits:"kits",rename:"Nom du style",regNote:"10 registres, un par style. Chaque registre contient jusqu'à 12 kits (tempos).",maxK:"12 kits max par registre",power:"APPUIE SUR POWER",keys:"Clavier : 1–9 pads · Espace stop · ← → kits · ↑ ↓ registres",ready:"PRÊT",play:"PLAY",wait:"ARMÉ",kit:"KIT",loading:"Chargement…",
+fr:{blocked:"🔒 L'application a été verrouillée. Demande un nouveau code à Simo sur WhatsApp.",retry:"🔄 Réessayer",waLock:m=>`Salam, mon application PAD SIMO 2027 s'est verrouillée. Tu peux me donner un nouveau code ?\nE-mail : ${m}`,badHint:m=>`Vérifie que cet e-mail est exactement celui de ton inscription : <b>${m}</b>. Sinon, appuie sur « Changer d'e-mail ». Vérifie aussi la date et l'heure de ton téléphone.`,aT2:"VERROUILLÉ",stReg:"ÉTAPE 1 · TES INFOS",stCode:"ÉTAPE 2 · CODE D'ACTIVATION",noteReg:"📩 Entre ton vrai Gmail : ton code d'activation sera envoyé sur cet e-mail.",noteCode:m=>`📩 Ton code à 8 chiffres sera envoyé sur <b>${m}</b>. Regarde ta boîte mail (et les Spams), puis entre-le ici.`,first:"Prénom",last:"Nom",phone:"Téléphone (WhatsApp)",reg:"Envoyer ma demande",have:"J'ai déjà un code",chg:"Changer de Gmail",verify:"Activer",wa:"Aide sur WhatsApp",needName:"Entre ton prénom et ton nom.",badMail:"Entre un Gmail valide.",sending:"Envoi…",net:"Pas d'internet. Connecte-toi pour envoyer ta demande.",badOtp:"Code incorrect pour ce Gmail.",expired:"Ta période est terminée. Demande un nouveau code à Simo.",okA:d=>`✔ Activé${d?" jusqu'au "+d:" à vie"}`,owner:"Licence",until:"Valable jusqu'au",life:"À vie",waMsg:(n,m)=>`Salam Simo, je suis ${n}. Je veux activer Pad Simo 2027. Mon Gmail : ${m}`,aWait:s=>`Trop d'essais. Attends ${s} s.`,ended:"PÉRIODE TERMINÉE",regT:"REGISTRES",kits:"kits",rename:"Nom du style",regNote:"10 registres, un par style. Chaque registre contient jusqu'à 12 kits (tempos).",maxK:"12 kits max par registre",power:"APPUIE SUR POWER",keys:"Clavier : 1–9 pads · Espace stop · ← → kits · ↑ ↓ registres",ready:"PRÊT",play:"PLAY",wait:"ARMÉ",kit:"KIT",loading:"Chargement…",
  boot1:"PAD SIMO 2027",boot2:"SYSTÈME PRÊT",cantRead:"Fichier illisible. Essaie WAV ou MP3.",loadingF:"Chargement ",
  tempoWarn:(a,b)=>`Kit à ${a} BPM, le tempo tourne à ${b}`,editOn:"EDIT : touche un pad pour le régler, l'écran pour le tempo",editOff:"EDIT désactivé",
  pad:"PAD",load:"Charger une boucle (wav, mp3, mp4…)",change:"Remplacer le fichier",name:"Nom",mode:"Mode",loop:"Boucle",one:"One-shot",len:"Longueur",beats:"temps",bars:"mesures",
@@ -318,7 +318,7 @@ fr:{badHint:m=>`Vérifie que cet e-mail est exactement celui de ton inscription 
  actT:"ACTIVATION",actNote:n=>`Démo : ${n} pads et un kit. Envoie ton <b>code appareil</b> et ton <b>Gmail</b> à Simo pour recevoir ton code d'activation.`,
  copy:"Copier le code appareil",copied:"Copié ✔",copyMan:"Copie-le à la main",gmail:"Gmail",codePh:"Colle le code d'activation",back:"Retour",
  both:"Entre le Gmail et le code.",okAct:"✔ Activé. Bon live !",bad:"Code incorrect. Vérifie le Gmail et colle le code en entier.",cantSave:"Stockage indisponible : les boucles seront perdues à la fermeture."},
-ar:{badHint:m=>`تأكد بلي هاد الإيميل هو نفس الإيميل اللي سجلتي بيه: <b>${m}</b>. إلا ماشي هو، ضغط «بدل الإيميل». وتأكد حتى من التاريخ والساعة ديال التيليفون.`,aT2:"مقفل",stReg:"الخطوة 1 · معلوماتك",stCode:"الخطوة 2 · رمز التفعيل",noteReg:"📩 دير الإيميل الحقيقي ديالك: الكود ديال التفعيل غادي يوصلك فهاد الإيميل.",noteCode:m=>`📩 الكود ديال 8 أرقام غادي يوصلك فالإيميل <b dir="ltr">${m}</b>. شوف البريد ديالك (حتى Spam)، ومن بعد كتبو هنا.`,first:"الاسم",last:"النسب",phone:"الهاتف (واتساب)",reg:"صيفط الطلب ديالي",have:"عندي رمز",chg:"بدّل Gmail",verify:"تفعيل",wa:"مساعدة فواتساب",needName:"دخل الاسم والنسب.",badMail:"دخل Gmail صحيح.",sending:"جارٍ الإرسال…",net:"ما كاينش الأنترنيت. تكونيكطا باش تصيفط الطلب.",badOtp:"الرمز غالط لهاد Gmail.",expired:"سالات المدة. طلب رمز جديد من Simo.",okA:d=>`✔ تفعّلات${d?" حتى "+d:" مدى الحياة"}`,owner:"الترخيص",until:"صالح حتى",life:"مدى الحياة",waMsg:(n,m)=>`السلام Simo، أنا ${n}. بغيت نفعّل Pad Simo 2027. الجيميل ديالي: ${m}`,aWait:s=>`محاولات بزاف. تسنى ${s} ث.`,ended:"سالات المدة",regT:"السجلات",kits:"أطقم",rename:"اسم الأسلوب",regNote:"10 سجلات، واحد لكل أسلوب. كل سجل يضم حتى 12 طقماً (إيقاعات).",maxK:"الحد الأقصى 12 طقماً لكل سجل",power:"اضغط زر التشغيل",keys:"لوحة المفاتيح: 1–9 للوسائد · مسافة للإيقاف · ← → للأطقم · ↑ ↓ للسجلات",ready:"جاهز",play:"تشغيل",wait:"انتظار",kit:"KIT",loading:"جارٍ التحميل…",
+ar:{blocked:"🔒 الأبليكاسيون تقفلات. طلب كود جديد من Simo فالواتساب.",retry:"🔄 عاود جرب",waLock:m=>`سلام خويا، الأبليكاسيون PAD SIMO 2027 تقفلات. ممكن تعطيني كود جديد؟\nالإيميل: ${m}`,badHint:m=>`تأكد بلي هاد الإيميل هو نفس الإيميل اللي سجلتي بيه: <b>${m}</b>. إلا ماشي هو، ضغط «بدل الإيميل». وتأكد حتى من التاريخ والساعة ديال التيليفون.`,aT2:"مقفل",stReg:"الخطوة 1 · معلوماتك",stCode:"الخطوة 2 · رمز التفعيل",noteReg:"📩 دير الإيميل الحقيقي ديالك: الكود ديال التفعيل غادي يوصلك فهاد الإيميل.",noteCode:m=>`📩 الكود ديال 8 أرقام غادي يوصلك فالإيميل <b dir="ltr">${m}</b>. شوف البريد ديالك (حتى Spam)، ومن بعد كتبو هنا.`,first:"الاسم",last:"النسب",phone:"الهاتف (واتساب)",reg:"صيفط الطلب ديالي",have:"عندي رمز",chg:"بدّل Gmail",verify:"تفعيل",wa:"مساعدة فواتساب",needName:"دخل الاسم والنسب.",badMail:"دخل Gmail صحيح.",sending:"جارٍ الإرسال…",net:"ما كاينش الأنترنيت. تكونيكطا باش تصيفط الطلب.",badOtp:"الرمز غالط لهاد Gmail.",expired:"سالات المدة. طلب رمز جديد من Simo.",okA:d=>`✔ تفعّلات${d?" حتى "+d:" مدى الحياة"}`,owner:"الترخيص",until:"صالح حتى",life:"مدى الحياة",waMsg:(n,m)=>`السلام Simo، أنا ${n}. بغيت نفعّل Pad Simo 2027. الجيميل ديالي: ${m}`,aWait:s=>`محاولات بزاف. تسنى ${s} ث.`,ended:"سالات المدة",regT:"السجلات",kits:"أطقم",rename:"اسم الأسلوب",regNote:"10 سجلات، واحد لكل أسلوب. كل سجل يضم حتى 12 طقماً (إيقاعات).",maxK:"الحد الأقصى 12 طقماً لكل سجل",power:"اضغط زر التشغيل",keys:"لوحة المفاتيح: 1–9 للوسائد · مسافة للإيقاف · ← → للأطقم · ↑ ↓ للسجلات",ready:"جاهز",play:"تشغيل",wait:"انتظار",kit:"KIT",loading:"جارٍ التحميل…",
  boot1:"PAD SIMO 2027",boot2:"النظام جاهز",cantRead:"تعذّرت قراءة الملف. جرّب WAV أو MP3.",loadingF:"تحميل ",
  tempoWarn:(a,b)=>`الطقم على ${a} BPM والإيقاع الحالي ${b}`,editOn:"وضع التعديل: المس وسادة لضبطها، والشاشة لتغيير الإيقاع",editOff:"تم إيقاف التعديل",
  pad:"وسادة",load:"تحميل لوب (wav, mp3, mp4…)",change:"استبدال الملف",name:"الاسم",mode:"النمط",loop:"تكرار",one:"مرة واحدة",len:"الطول",beats:"نبضات",bars:"مقاييس",
@@ -377,7 +377,43 @@ const PS8={
     const dd=this.DUR[di];
     return {issue,durIdx:di,days:dd,exp:dd?this.EPOCH+(issue+dd+1)*864e5:null};
   }
+};/* PS10 — 10-digit activation code that carries its own end date (any duration).
+   Needs PS8 (same key, hmac, inv, norm, EPOCH). */
+const PS10={
+  MOD:10000000000n,M:610351n,LIFE:16383,
+  async ab(k){
+    let a=BigInt(await PS8.u32(k,"A10"))%this.MOD;if(a%2n===0n)a+=1n;if(a%5n===0n)a+=2n;
+    const b=(BigInt(await PS8.u32(k,"B10"))*BigInt(await PS8.u32(k,"C10")))%this.MOD;
+    return {a,b};
+  },
+  expDay(n,u,now){ // n + unit (d,m,y,life) -> last valid day index
+    if(u==="life")return this.LIFE;
+    const d=new Date(now??Date.now());n=Math.max(1,Math.floor(+n||1));
+    if(u==="d")d.setUTCDate(d.getUTCDate()+n);
+    else if(u==="m")d.setUTCMonth(d.getUTCMonth()+n);
+    else d.setUTCFullYear(d.getUTCFullYear()+n);
+    return Math.min(this.LIFE-1,Math.max(0,PS8.day(d.getTime())));
+  },
+  label(n,u){n=Math.max(1,Math.floor(+n||1));return u==="life"?"À vie":u==="d"?n+(n>1?" jours":" jour"):u==="m"?n+" mois":n+(n>1?" ans":" an")},
+  expOf(ed){return ed===this.LIFE?null:PS8.EPOCH+(ed+1)*864e5},
+  async make(sec,email,ed){
+    const k=await PS8.key(sec),{a,b}=await this.ab(k);
+    const m=BigInt(await PS8.u32(k,"PS10|"+PS8.norm(email)+"|"+ed))%this.M;
+    const N=BigInt(ed)*this.M+m;
+    return String((N*a+b)%this.MOD).padStart(10,"0");
+  },
+  async check(sec,email,code){
+    code=String(code||"").replace(/\D/g,"");if(code.length!==10)return null;
+    const k=await PS8.key(sec),{a,b}=await this.ab(k);
+    const N=(((BigInt(code)-b)%this.MOD+this.MOD)%this.MOD*PS8.inv(a,this.MOD))%this.MOD;
+    if(N>=BigInt(this.LIFE+1)*this.M)return null;
+    const ed=Number(N/this.M),m=N%this.M;
+    if(BigInt(await PS8.u32(k,"PS10|"+PS8.norm(email)+"|"+ed))%this.M!==m)return null;
+    return {v:10,expDay:ed,exp:this.expOf(ed)};
+  },
 };
+const licCheck=(email,code,now)=>String(code||"").replace(/\D/g,"").length===10?PS10.check(PSK,email,code):PS8.check(PSK,email,code,now);
+
 
 const SB_URL="https://uxpqqvbemjskviqgryag.supabase.co",SB_KEY="sb_publishable_TAMI7K-Dqh1b-H-se7YTDg_M1xn7D_k";
 const PSK="dddc4945927bc667c77add002f3a5cb1";
@@ -388,7 +424,7 @@ async function kvGet(k){let v=lsGet(k);if(!v){try{const r=await idb("kv","readon
 let REG=null;
 async function loadLicence(){LICC=await kvGet("ps27_lic8");REG=await kvGet("ps27_reg");if(!REG&&LICC)REG={email:LICC.email}}
 function licValid(){
-  if(!LICC)return false;const now=Date.now();
+  if(!LICC||LICC.lock)return false;const now=Date.now();
   if(now<(LICC.maxSeen||0)-36e5)return false;
   if(LICC.exp&&now>LICC.exp)return false;
   if(now>(LICC.maxSeen||0)){LICC.maxSeen=now;lsSet("ps27_lic8",LICC)}
@@ -696,6 +732,7 @@ async function boot(){
   applyLang();
   await idbOpen();
   await loadLicence();
+  licRemote();window.addEventListener("online",()=>licRemote());
   try{const raw=await idb("kv","readonly",s=>s.get("state"));
     if(raw){const o=JSON.parse(raw);
       if(o&&Array.isArray(o.pages)&&o.pages.length&&!o.regs){o.regs=S.regs;o.regs[0]={name:"STYLE 01",cur:o.cur||0,pages:o.pages};o.reg=0;delete o.pages;delete o.cur}
@@ -728,6 +765,22 @@ function step(which,msg){
   aMsg(msg||"");
 }
 function showAct(msg){step(REG?"code":"reg",msg)}
+async function licRemote(){ // online check: blocked or replaced -> lock; ok -> unlock
+  if(!LICC||!LICC.email||!navigator.onLine)return null;
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch(SB_URL+"/rest/v1/rpc/license_status",{method:"POST",signal:ac.signal,headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_email:LICC.email,p_code:LICC.code||null})});
+    clearTimeout(to);if(!r.ok)return null;const st=await r.json();
+    if(st==="blocked"||st==="replaced"){if(LICC.lock!==st){LICC.lock=st;lsSet("ps27_lic8",LICC)}}
+    else if(st==="ok"&&LICC.lock){delete LICC.lock;lsSet("ps27_lic8",LICC)}
+    return st;
+  }catch(e){return null}
+}
+function showLocked(){
+  const t=T();step("code",`<span class="warn">${t.blocked}</span><br><button class="b" id="aRetry" style="margin-top:10px">${t.retry}</button>`);
+  if(SELLER_WA)$("aWa").href="https://wa.me/"+SELLER_WA+"?text="+encodeURIComponent(t.waLock(LICC?LICC.email:""));
+  const b=$("aRetry");if(b)b.onclick=async()=>{b.disabled=true;await licRemote();if(licValid()){$("act").hidden=true;$("power").classList.remove("locked");powerOn()}else{b.disabled=false;aMsg(`<span class="warn">${T().blocked}</span>`)}};
+}
 $("aReg").onclick=async()=>{
   const t=T(),m=PS8.norm($("aMail").value),f=$("aFirst").value.trim(),l=$("aLast").value.trim(),p=$("aPhone").value.trim();
   if(!MAILRE.test(m))return aMsg(`<span class="warn">${t.badMail}</span>`);
@@ -746,21 +799,21 @@ $("aHave").onclick=()=>{
   REG={email:m,first:$("aFirst").value.trim(),last:$("aLast").value.trim(),phone:$("aPhone").value.trim()};lsSet("ps27_reg",REG);step("code");
 };
 $("aChg").onclick=()=>{REG=null;lsSet("ps27_reg",null);step("reg")};
-$("aOtp").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,8);e.target.value=d.length>4?d.slice(0,4)+" "+d.slice(4):d;$("aShow").textContent=(d+"________").slice(0,8).replace(/(.{4})/,"$1 ")});
+$("aOtp").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,10);const f=x=>x.length>8?x.slice(0,4)+" "+x.slice(4,8)+" "+x.slice(8):x.length>4?x.slice(0,4)+" "+x.slice(4):x;e.target.value=f(d);$("aShow").textContent=f(d)||"____ ____"});
 let fails=0,lockUntil=0;
 $("aGo").onclick=async()=>{
   const t=T(),now=Date.now();
   if(now<lockUntil)return aMsg(`<span class="warn">${t.aWait(Math.ceil((lockUntil-now)/1000))}</span>`);
   const m=REG?REG.email:"";
-  const r=await PS8.check(PSK,m,$("aOtp").value,now);
+  const r=await licCheck(m,$("aOtp").value,now);
   if(!r){fails++;if(fails>=5)lockUntil=now+Math.min(300,30*2**(fails-5))*1000;return aMsg(`<span class="warn">${t.badOtp}</span><br><small>${t.badHint(esc(m))}</small>`)}
   if(r.exp&&r.exp<now)return aMsg(`<span class="warn">${t.expired}</span><br><small>${t.badHint(esc(m))}</small>`);
-  fails=0;LICC={email:m,exp:r.exp,maxSeen:now};lsSet("ps27_lic8",LICC);
+  fails=0;LICC={email:m,exp:r.exp,maxSeen:now,code:$("aOtp").value.replace(/\D/g,"")};lsSet("ps27_lic8",LICC);
   aMsg(`<span class="okmsg">${t.okA(r.exp?fmtDate(r.exp):"")}</span>`);
   setTimeout(()=>{$("act").hidden=true;$("power").classList.remove("locked");powerOn()},1100);
 };
 $("aOtp").addEventListener("keydown",e=>{if(e.key==="Enter")$("aGo").onclick()});
-$("bPower").onclick=()=>{if(licValid())return powerOn();showAct(LICC?`<span class="warn">${T().expired}</span>`:"")};
+$("bPower").onclick=()=>{if(licValid())return powerOn();if(LICC&&LICC.lock)return showLocked();showAct(LICC?`<span class="warn">${T().expired}</span>`:"")};
 async function powerOn(){
   $("power").style.display="none";
   try{ctx.resume()}catch(e){}

@@ -49,6 +49,7 @@ thead th:first-child{z-index:3}
 tbody td{padding:7px 8px;border-bottom:1px solid #22252b;border-inline-end:1px solid #1c1f24;vertical-align:middle;background:#0d0e11}
 tbody td:first-child{background:#111317;font:12px var(--mono);color:#6f7884;text-align:center;width:40px}
 tbody tr:hover td{background:#14171c}
+tr.blk td{opacity:.55}tr.blk td:last-child{opacity:1}
 tr.attente td:first-child{box-shadow:inset 4px 0 0 var(--yel)}
 tr.livre td:first-child{box-shadow:inset 4px 0 0 var(--grn)}
 tr.refuse td:first-child{box-shadow:inset 4px 0 0 var(--red)}
@@ -88,6 +89,13 @@ td select.dur{padding:6px 8px;font-size:13px;border-radius:8px}
     <div class="stats" id="stats"></div>
     <section class="card">
       <h2>DOSSIER CLIENTS</h2>
+      <div class="tools" id="cfgBar" style="flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid #2c3036;border-radius:12px;margin-bottom:10px">
+        <b>⚙️ Mode:</b>
+        <button class="sm" id="modeMan">✋ Manuel</button><button class="sm" id="modeAuto">⚡ Automatique</button>
+        <span class="note" style="margin:0 6px">Mdda dyal l'code automatique:</span><span id="autoPick"></span><button class="sm ok" id="autoSave">Enregistrer</button>
+        <span class="note" id="cfgMsg" style="width:100%"></span>
+      </div>
+      <div class="tools" style="align-items:center;gap:8px"><span class="note" style="margin:0">🎟 Mdda dyal l'code li ghadi t3ti (Accepter / Code):</span><span id="rowPick"></span></div>
       <div class="tools"><input id="q" placeholder="9lleb b Gmail, smiya, telephone…"><button id="refresh">↻ Actualiser</button><button id="csv">⬇ Excel</button></div>
       <div class="sheet"><table>
         <thead><tr><th>#</th><th>Client</th><th>Gmail</th><th>Telephone</th><th>Appareil</th><th>Commande</th><th>Mdda</th><th>Code d'activation</th><th>7ta</th><th>Prix</th><th>Envoyer</th></tr></thead>
@@ -101,7 +109,7 @@ td select.dur{padding:6px 8px;font-size:13px;border-radius:8px}
       <div class="tools"><input id="mMail" type="email" placeholder="Gmail dyal l'client" autocomplete="off" spellcheck="false"></div>
       <div class="tools"><input id="mFirst" placeholder="Smiya" autocomplete="off"><input id="mLast" placeholder="Knya" autocomplete="off"></div>
       <div class="tools"><input id="mPhone" type="tel" inputmode="tel" placeholder="Telephone (06…)" autocomplete="off"><input id="mPrice" inputmode="numeric" placeholder="Prix (DH)" autocomplete="off" style="max-width:140px;min-width:100px"></div>
-      <div class="tools"><select id="mDur"><option value="">— Khtar l'mdda —</option></select><button class="ok" id="mGo">Générer le code</button></div>
+      <div class="tools"><span id="mPickBox"></span><button class="ok" id="mGo">Générer le code</button></div>
       <div id="mOut" hidden style="margin-top:6px;padding:14px;border:1px solid #3a3f46;border-radius:12px;background:#0b0c0e">
         <div style="font-size:13px;color:#aeb6c0" id="mWho"></div>
         <div class="code" id="mCode" style="font-size:28px;letter-spacing:.12em;margin:8px 0"></div>
@@ -111,7 +119,7 @@ td select.dur{padding:6px 8px;font-size:13px;border-radius:8px}
       </div>
       <div style="margin-top:16px;padding-top:12px;border-top:1px solid #2c3036">
         <b>🔍 Tester un code</b> <span class="note">— l'client gal l'code ma khdamch? 7ett l'code (w Gmail li ktb f l'app ila 3ndek)</span>
-        <div class="tools" style="margin-top:8px"><input id="tCode" inputmode="numeric" placeholder="Code (8 r9am)" autocomplete="off" style="max-width:180px"><input id="tMail" type="email" placeholder="Gmail li ktb l'client f l'app (ikhtiyari)" autocomplete="off" spellcheck="false"><button class="ok" id="tGo">Tester</button></div>
+        <div class="tools" style="margin-top:8px"><input id="tCode" inputmode="numeric" placeholder="Code (8 wla 10 r9am)" autocomplete="off" style="max-width:180px"><input id="tMail" type="email" placeholder="Gmail li ktb l'client f l'app (ikhtiyari)" autocomplete="off" spellcheck="false"><button class="ok" id="tGo">Tester</button></div>
         <div id="tOut" class="note" style="margin-top:6px"></div>
       </div>
       <details style="margin-top:10px"><summary class="note" style="cursor:pointer">Codes li khrjti b yeddik f had l'appareil</summary><div id="mHist" class="note"></div></details>
@@ -153,7 +161,42 @@ const PS8={
     const dd=this.DUR[di];
     return {issue,durIdx:di,days:dd,exp:dd?this.EPOCH+(issue+dd+1)*864e5:null};
   }
+};/* PS10 — 10-digit activation code that carries its own end date (any duration).
+   Needs PS8 (same key, hmac, inv, norm, EPOCH). */
+const PS10={
+  MOD:10000000000n,M:610351n,LIFE:16383,
+  async ab(k){
+    let a=BigInt(await PS8.u32(k,"A10"))%this.MOD;if(a%2n===0n)a+=1n;if(a%5n===0n)a+=2n;
+    const b=(BigInt(await PS8.u32(k,"B10"))*BigInt(await PS8.u32(k,"C10")))%this.MOD;
+    return {a,b};
+  },
+  expDay(n,u,now){ // n + unit (d,m,y,life) -> last valid day index
+    if(u==="life")return this.LIFE;
+    const d=new Date(now??Date.now());n=Math.max(1,Math.floor(+n||1));
+    if(u==="d")d.setUTCDate(d.getUTCDate()+n);
+    else if(u==="m")d.setUTCMonth(d.getUTCMonth()+n);
+    else d.setUTCFullYear(d.getUTCFullYear()+n);
+    return Math.min(this.LIFE-1,Math.max(0,PS8.day(d.getTime())));
+  },
+  label(n,u){n=Math.max(1,Math.floor(+n||1));return u==="life"?"À vie":u==="d"?n+(n>1?" jours":" jour"):u==="m"?n+" mois":n+(n>1?" ans":" an")},
+  expOf(ed){return ed===this.LIFE?null:PS8.EPOCH+(ed+1)*864e5},
+  async make(sec,email,ed){
+    const k=await PS8.key(sec),{a,b}=await this.ab(k);
+    const m=BigInt(await PS8.u32(k,"PS10|"+PS8.norm(email)+"|"+ed))%this.M;
+    const N=BigInt(ed)*this.M+m;
+    return String((N*a+b)%this.MOD).padStart(10,"0");
+  },
+  async check(sec,email,code){
+    code=String(code||"").replace(/\D/g,"");if(code.length!==10)return null;
+    const k=await PS8.key(sec),{a,b}=await this.ab(k);
+    const N=(((BigInt(code)-b)%this.MOD+this.MOD)%this.MOD*PS8.inv(a,this.MOD))%this.MOD;
+    if(N>=BigInt(this.LIFE+1)*this.M)return null;
+    const ed=Number(N/this.M),m=N%this.M;
+    if(BigInt(await PS8.u32(k,"PS10|"+PS8.norm(email)+"|"+ed))%this.M!==m)return null;
+    return {v:10,expDay:ed,exp:this.expOf(ed)};
+  },
 };
+
 
 const CODEK="dddc4945927bc667c77add002f3a5cb1";
 const SB_URL="https://uxpqqvbemjskviqgryag.supabase.co",SB_KEY="sb_publishable_TAMI7K-Dqh1b-H-se7YTDg_M1xn7D_k",SELLER="Simo";
@@ -172,9 +215,15 @@ async function rpc(fn,body){
 }
 const fmt=t=>t?new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"}):"";
 const fmtT=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
-const fmtCode=c=>c?c.slice(0,4)+" "+c.slice(4):"";
+const fmtCode=c=>!c?"":c.length===10?c.slice(0,4)+" "+c.slice(4,8)+" "+c.slice(8):c.slice(0,4)+" "+c.slice(4);
+const durLab=r=>r.dur_label||(r.dur!=null?DL[r.dur]:"");
+const durPick=(id,n,u)=>`<input id="${id}N" type="number" min="1" max="999" value="${n}" style="width:70px"><select id="${id}U"><option value="d"${u==="d"?" selected":""}>Jours</option><option value="m"${u==="m"?" selected":""}>Mois</option><option value="y"${u==="y"?" selected":""}>Ans</option><option value="life"${u==="life"?" selected":""}>À vie</option></select>`;
+const readPick=id=>({n:Math.max(1,parseInt($(id+"N").value)||1),u:$(id+"U").value});
+async function makeCode(email,pk){const ed=PS10.expDay(pk.n,pk.u),code=await PS10.make(CODEK,email,ed),e=PS10.expOf(ed);return {code,exp:e?new Date(e).toISOString():null,label:PS10.label(pk.n,pk.u)}}
+async function fnCall(body){const r=await fetch(SB_URL+"/functions/v1/signup",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({ok:false,err:"server"}))}
+async function sendMailAuto(email){const r=await fnCall({action:"send_code",key:KEY,email});if(!r.ok)throw new Error(r.err==="no_code"?"Ma kaynch code":r.err==="cle"?"Mot de passe":"Email ma tsiftch ("+(r.err||"?")+")");return r}
 async function load(silent){
-  try{ROWS=await rpc("admin_list",{p_key:KEY});render();$("live").innerHTML=`<i></i>${new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`}
+  try{ROWS=await rpc("admin_list",{p_key:KEY});render();if(!CFG.mode)loadCfg();$("live").innerHTML=`<i></i>${new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`}
   catch(e){if(e.message==="cle"){logout("Mot de passe tbdl, dkhl l’jdid.")}else if(!silent)$("msg").innerHTML=`<span class="warn">${esc(e.message)}</span>`}
 }
 function counts(){const c={all:ROWS.length,attente:0,livre:0,refuse:0};let rev=0;ROWS.forEach(r=>{c[r.status]=(c[r.status]||0)+1;if(r.status==="livre")rev+=r.price||0});return [c,rev]}
@@ -186,18 +235,18 @@ function render(){
   const rs=ROWS.filter(r=>(FILTER==="all"||FILTER==="rev"||r.status===FILTER)&&(!q||[r.email,r.first_name,r.last_name,r.phone].some(x=>String(x||"").toLowerCase().includes(q))));
   $("rows").innerHTML=rs.length?rs.map((r,i)=>{
     const left=r.exp?Math.ceil((Date.parse(r.exp)-Date.now())/864e5):null;
-    return `<tr class="${r.status}" data-e="${esc(r.email)}">
+    return `<tr class="${r.status}${r.blocked?" blk":""}" data-e="${esc(r.email)}">
     <td>${i+1}</td>
     <td class="who"><b>${esc(((r.first_name||"")+" "+(r.last_name||"")).trim()||"—")}</b><span>${fmtT(r.created_at)}</span></td>
     <td class="mono">${esc(r.email)}${r.email_verified?' <span title="E-mail vérifié" style="color:var(--grn)">✅</span>':''}</td>
     <td class="mono">${esc(r.phone||"—")}</td>
     <td>${esc(r.platform||"—")}</td>
     <td><select class="pill ${r.status}" data-act="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${r.status===k?"selected":""}>${v}</option>`).join("")}</select></td>
-    <td><select class="dur" data-act="dur"><option value="">— khtar —</option>${DL.map((d,k)=>`<option value="${k}" ${r.dur===k?"selected":""}>${d}</option>`).join("")}</select></td>
-    <td>${r.code?`<span class="code">${fmtCode(r.code)}</span>`:`<span class="code none">khtar l'mdda</span>`}</td>
+    <td>${esc(durLab(r))||"—"}</td>
+    <td>${r.code?`<span class="code">${fmtCode(r.code)}</span>`:`<span class="code none">—</span>`}</td>
     <td class="mono">${r.code?(r.exp?fmt(r.exp)+`<div class="left">${left>=0?left+" iyam b9at":"salat"}</div>`:"À vie"):""}</td>
     <td><input class="mono" data-act="price" inputmode="numeric" value="${r.price??""}" placeholder="DH" style="width:80px;padding:6px 8px;font-size:13px"></td>
-    <td>${r.code?`<button class="sm wa" data-act="mail" style="background:linear-gradient(180deg,#ea4335,#b3261e);border-color:#ea4335">📩 Email</button> <button class="sm wa" data-act="wa">WhatsApp</button> <button class="sm" data-act="copy">Copier</button>`:""} ${!r.code&&r.status==="attente"?`<button class="sm wa" data-act="ok3">✅ Accepter (3 chhour)</button> `:""}<button class="sm" data-act="del" title="Ms7">✕</button></td>
+    <td>${r.code?`<button class="sm wa" data-act="mail" style="background:linear-gradient(180deg,#ea4335,#b3261e);border-color:#ea4335">📩 Email</button> <button class="sm wa" data-act="wa">WhatsApp</button> <button class="sm" data-act="copy">Copier</button> <button class="sm" data-act="code">🎟 Code jdid</button>`:`<button class="sm wa" data-act="accept">✅ Accepter + 📩</button> <button class="sm" data-act="code">🎟 Code</button>`} <button class="sm" data-act="block" style="${r.blocked?"background:#3a1414;border-color:#e5484d;color:#ff8d8f":""}">${r.blocked?"🔓 Débloquer":"🔒 Bloquer"}</button> <button class="sm" data-act="del" title="Ms7">✕</button></td>
     </tr>`}).join(""):`<tr><td colspan="11" class="empty">Mazal ma kayn 7tta client. Mlli chi wa7d ydkhl b Gmail f l'app, ghayban hna.</td></tr>`;
 }
 const rowOf=el=>ROWS.find(r=>r.email===el.closest("tr").dataset.e);
@@ -207,24 +256,31 @@ async function save(r,patch){
   Object.assign(r,patch);render();
 }
 const gmailUrl=r=>"https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(r.email)+"&su="+encodeURIComponent("Code d'activation PAD SIMO 2027")+"&body="+encodeURIComponent(msgFor(r));
-function msgFor(r){const n=(r.first_name||"").trim();return `Salam${n?" "+n:""} 👋\nCode d'activation dyal PAD SIMO 2027:\n\n${fmtCode(r.code)}\n\nMdda: ${DL[r.dur]}${r.exp?" (7ta "+fmt(r.exp)+")":""}\nF l'app: ktb had l'code f khana dyal l'code w brk 3la Activer.\n\n— ${SELLER}`}
+function msgFor(r){const n=(r.first_name||"").trim();return `Salam${n?" "+n:""} 👋\nCode d'activation dyal PAD SIMO 2027:\n\n${fmtCode(r.code)}\n\nMdda: ${durLab(r)}${r.exp?" (7ta "+fmt(r.exp)+")":""}\nF l'app: ktb had l'code f khana dyal l'code w brk 3la Activer.\n\n— ${SELLER}`}
 $("rows").addEventListener("change",async e=>{
   const el=e.target,r=rowOf(el);if(!r)return;
   try{
     if(el.dataset.act==="status")await save(r,{status:el.value}),toast("✔ "+ST[el.value]);
-    if(el.dataset.act==="dur"){
-      if(el.value===""){await save(r,{dur:null,code:null,exp:null});return}
-      const d=+el.value,code=await PS8.make(CODEK,r.email,d,PS8.day()),chk=await PS8.check(CODEK,r.email,code);
-      await save(r,{dur:d,code,exp:chk.exp?new Date(chk.exp).toISOString():null});toast("✔ Code wajd: "+fmtCode(code));
-    }
     if(el.dataset.act==="price")await save(r,{price:el.value===""?null:+el.value.replace(/\D/g,"")}),toast("✔ Prix tsjjl");
   }catch(err){$("msg").innerHTML=`<span class="warn">${esc(err.message)}</span>`}
 });
 $("rows").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;const r=rowOf(b);if(!r)return;
-  if(b.dataset.act==="ok3"){try{const code=await PS8.make(CODEK,r.email,1,PS8.day()),chk=await PS8.check(CODEK,r.email,code);await save(r,{dur:1,code,exp:chk.exp?new Date(chk.exp).toISOString():null,price:r.price??0});toast("✔ Code wajd: "+fmtCode(code)+" — daba sifto b 📩 Email wla WhatsApp")}catch(err){toast(err.message)}return}
+  if(b.dataset.act==="code"||b.dataset.act==="accept"){
+    b.disabled=true;
+    try{const pk=readPick("rp"),c=await makeCode(r.email,pk);
+      await rpc("admin_issue",{p_key:KEY,p_email:r.email,p_code:c.code,p_exp:c.exp,p_label:c.label,p_status:b.dataset.act==="accept"?"livre":r.status});
+      Object.assign(r,{code:c.code,exp:c.exp,dur_label:c.label,dur:null,blocked:false});
+      if(b.dataset.act==="accept"){await sendMailAuto(r.email);r.status="livre";toast("✔ Code "+fmtCode(c.code)+" tsift l "+r.email)}
+      else toast("✔ Code wajd: "+fmtCode(c.code));
+      render();
+    }catch(err){b.disabled=false;toast("⚠ "+err.message)}
+    return}
+  if(b.dataset.act==="block"){
+    try{const nb=!r.blocked;await rpc("admin_set_block",{p_key:KEY,p_email:r.email,p_blocked:nb});r.blocked=nb;render();toast(nb?"🔒 Tbloka — ghadi ttsdd 3ndo mli ytconnecta":"🔓 Tdebloka")}catch(err){toast("⚠ "+err.message)}
+    return}
   if(b.dataset.act==="copy"){try{await navigator.clipboard.writeText(msgFor(r));toast("✔ Message tcopia")}catch(err){toast("Copier ma khdmch")}}
-  if(b.dataset.act==="mail"){window.open(gmailUrl(r),"_blank");if(r.status!=="livre")save(r,{status:"livre"}).then(()=>toast("✔ Livré"))}
+  if(b.dataset.act==="mail"){b.disabled=true;try{await sendMailAuto(r.email);r.status="livre";render();toast("✔ L'code tsift f l'email l "+r.email)}catch(err){b.disabled=false;toast("⚠ "+err.message)}}
   if(b.dataset.act==="wa"){
     let ph=(r.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="212"+ph.slice(1);
     window.open((ph?"https://wa.me/"+ph:"https://wa.me/")+"?text="+encodeURIComponent(msgFor(r)),"_blank");
@@ -238,50 +294,58 @@ $("q").oninput=render;
 $("refresh").onclick=()=>load();
 $("csv").onclick=()=>{
   const h=["Date","Prenom","Nom","Gmail","Telephone","Appareil","Commande","Mdda","Code","Expire","Prix (DH)"];
-  const L=ROWS.map(r=>[fmt(r.created_at),r.first_name,r.last_name,r.email,r.phone,r.platform,ST[r.status],r.dur!=null?DL[r.dur]:"",fmtCode(r.code),r.code?(r.exp?fmt(r.exp):"À vie"):"",r.price??""]);
+  const L=ROWS.map(r=>[fmt(r.created_at),r.first_name,r.last_name,r.email,r.phone,r.platform,ST[r.status],durLab(r),fmtCode(r.code),r.code?(r.exp?fmt(r.exp):"À vie"):"",r.price??""]);
   const csv="﻿"+[h,...L].map(a=>a.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="clients-padsimo-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();
   navigator.clipboard&&navigator.clipboard.writeText(csv.slice(1)).catch(()=>{});toast("✔ Fichier Excel (CSV) tsayb");
 };
 $("chpw").onclick=async()=>{const a=$("np1").value.trim(),b=$("np2").value.trim();const pm=(h,ok)=>$("pmsg").innerHTML=`<span class="${ok?"good":"warn"}">${h}</span>`;if(a.length<6)return pm("Khass 6 7rouf 3la l'a9al.");if(a!==b)return pm("Joj mots de passe machi b7al b7al.");try{await rpc("admin_set_key",{p_key:KEY,p_new:a});KEY=a;LS.set("ps8_key")(a);$("np1").value=$("np2").value="";pm("✔ Mot de passe tbdl. Khddm b l'jdid mn daba.",1)}catch(e){pm(esc(e.message))}};
 /* ---- Zid client b yeddik ---- */
-DL.forEach((d,k)=>{const o=document.createElement("option");o.value=k;o.textContent=d;$("mDur").appendChild(o)});
+$("mPickBox").innerHTML=durPick("mp",3,"m");$("rowPick").innerHTML=durPick("rp",3,"m");
 let MAN=null;
 const mHist=()=>{let h=[];try{h=JSON.parse(LS.get("ps8_manual")||"[]")}catch(e){}return h};
 function showHist(){const h=mHist();$("mHist").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid #22262b"><b>${esc(((r.first_name||"")+" "+(r.last_name||"")).trim()||"—")}</b> · <span class="mono">${esc(r.email)}</span> · <span class="code">${fmtCode(r.code)}</span> · ${DL[r.dur]} · ${fmt(r.at)}${r.saved?"":" · <span class='warn'>ma tsjjlch f l'liste</span>"}</div>`).join(""):"Walou mazal."}
 $("mGo").onclick=async()=>{
-  const email=$("mMail").value.trim().toLowerCase(),first=$("mFirst").value.trim(),last=$("mLast").value.trim(),phone=$("mPhone").value.trim(),dv=$("mDur").value,price=$("mPrice").value.replace(/\D/g,"");
+  const email=$("mMail").value.trim().toLowerCase(),first=$("mFirst").value.trim(),last=$("mLast").value.trim(),phone=$("mPhone").value.trim(),price=$("mPrice").value.replace(/\D/g,"");
   const say=(h,ok)=>{$("mMsg").innerHTML=`<span class="${ok?"good":"warn"}">${h}</span>`};
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("mOut").hidden=false;$("mCode").textContent="";$("mWho").textContent="";$("mExp").textContent="";return say("Ktb Gmail s7i7.")}
-  if(dv===""){$("mOut").hidden=false;$("mCode").textContent="";$("mWho").textContent="";$("mExp").textContent="";return say("Khtar l'mdda.")}
-  const d=+dv,code=await PS8.make(CODEK,email,d,PS8.day()),chk=await PS8.check(CODEK,email,code);
-  const exp=chk.exp?new Date(chk.exp).toISOString():null;
-  MAN={email,first_name:first,last_name:last,phone,dur:d,code,exp,price:price?+price:null,status:"livre"};
-  $("mOut").hidden=false;$("mWho").textContent=((first+" "+last).trim()||"Client")+" · "+email;$("mCode").textContent=fmtCode(code);$("mExp").textContent="Mdda: "+DL[d]+(exp?" — 7ta "+fmt(exp):"");
+  const pk=readPick("mp"),cc=await makeCode(email,pk),code=cc.code,exp=cc.exp;
+  MAN={email,first_name:first,last_name:last,phone,dur:null,dur_label:cc.label,code,exp,price:price?+price:null,status:"livre"};
+  $("mOut").hidden=false;$("mWho").textContent=((first+" "+last).trim()||"Client")+" · "+email;$("mCode").textContent=fmtCode(code);$("mExp").textContent="Mdda: "+cc.label+(exp?" — 7ta "+fmt(Date.parse(exp)-1):"");
   say("Kansjjl l'client f l'liste…",true);
   let saved=false;
   try{
     await rpc("register_client",{p_email:email,p_first:first,p_last:last,p_phone:phone,p_platform:"Manuel"});
-    await rpc("admin_save",{p_key:KEY,p_email:email,p_status:"livre",p_dur:d,p_code:code,p_exp:exp,p_price:MAN.price,p_note:"Manuel"});
+    await rpc("admin_issue",{p_key:KEY,p_email:email,p_code:code,p_exp:exp,p_label:cc.label,p_status:"livre"});
+    if(MAN.price!=null)await rpc("admin_save",{p_key:KEY,p_email:email,p_status:"livre",p_dur:null,p_code:code,p_exp:exp,p_price:MAN.price,p_note:"Manuel"});
     saved=true;say("✔ L'code wajd w l'client tsjjl f l'liste.",true);load(true);
   }catch(e){say("L'code wajd w khdam. Walakin l'client ma tsjjlch f l'liste daba (Supabase ma jawbch). Tsjjl ghir f had l'appareil.")}
   const h=mHist();h.push(Object.assign({},MAN,{at:new Date().toISOString(),saved}));LS.set("ps8_manual")(JSON.stringify(h.slice(-200)));showHist();
 };
 $("mCopy").onclick=async()=>{if(!MAN)return;try{await navigator.clipboard.writeText(msgFor(MAN));toast("✔ Message tcopia")}catch(e){toast("Copier ma khdmch")}};
-($("mMail2").onclick=()=>{if(MAN)window.open(gmailUrl(MAN),"_blank")});
+($("mMail2").onclick=async()=>{if(!MAN)return;try{await sendMailAuto(MAN.email);toast("✔ L'code tsift f l'email")}catch(e){toast("⚠ "+e.message+" — kan7ell Gmail");window.open(gmailUrl(MAN),"_blank")}});
 $("mWa").onclick=()=>{if(!MAN)return;let ph=(MAN.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="212"+ph.slice(1);window.open((ph?"https://wa.me/"+ph:"https://wa.me/")+"?text="+encodeURIComponent(msgFor(MAN)),"_blank")};
 showHist();
 function logout(m){LS.del("ps8_key");KEY=null;$("app").hidden=true;$("keyCard").hidden=false;if(m)$("kmsg").innerHTML=`<span class="warn">${m}</span>`}
 $("tGo").onclick=async()=>{
   const code=$("tCode").value.replace(/\D/g,""),mail=$("tMail").value.trim().toLowerCase(),out=$("tOut");
-  if(code.length!==8){out.innerHTML='<span class="warn">L\'code khasso 8 r9am.</span>';return}
-  const show=(r,e)=>`<b class="mono">${esc(e)}</b> — ${DL[r.durIdx]}, ${r.exp?(r.exp<Date.now()?'<span class="warn">sala '+fmt(r.exp)+'</span>':'<span class="good">sali7 7ta '+fmt(r.exp)+'</span>'):'<span class="good">À vie</span>'}`;
+  if(code.length!==8&&code.length!==10){out.innerHTML='<span class="warn">L\'code khasso 8 wla 10 r9am.</span>';return}
+  const CHK=(e)=>code.length===10?PS10.check(CODEK,e,code):PS8.check(CODEK,e,code);
+  const show=(r,e)=>`<b class="mono">${esc(e)}</b> — ${r.durIdx!=null?DL[r.durIdx]:"code 10 r9am"}, ${r.exp?(r.exp<Date.now()?'<span class="warn">sala '+fmt(r.exp)+'</span>':'<span class="good">sali7 7ta '+fmt(r.exp)+'</span>'):'<span class="good">À vie</span>'}`;
   let html="";
-  if(mail){const r=await PS8.check(CODEK,mail,code);html+=r?`✅ Had l'code khdam m3a had Gmail: ${show(r,mail)}<br>`:`❌ Had l'code <b>ma khdamch</b> m3a <span class="mono">${esc(mail)}</span>.<br>`}
-  const hits=[];for(const row of ROWS){const r=await PS8.check(CODEK,row.email,code);if(r)hits.push(show(r,row.email)+" · "+esc(((row.first_name||"")+" "+(row.last_name||"")).trim()))}
+  if(mail){const r=await CHK(mail);html+=r?`✅ Had l'code khdam m3a had Gmail: ${show(r,mail)}<br>`:`❌ Had l'code <b>ma khdamch</b> m3a <span class="mono">${esc(mail)}</span>.<br>`}
+  const hits=[];for(const row of ROWS){const r=await CHK(row.email);if(r)hits.push(show(r,row.email)+" · "+esc(((row.first_name||"")+" "+(row.last_name||"")).trim()))}
   html+=hits.length?`🔎 Had l'code dyal: <br>${hits.join("<br>")}${mail&&!hits.some(h=>h.includes(esc(mail)))?'<br><span class="warn">⇒ L\'client ktb Gmail mkhtalf f l\'app. Gol lih ybdlo b hada li fo9.</span>':''}`:`🔎 Had l'code ma kayn 3nd 7ta client f l'liste (ghalat f r9am wla code 9dim).`;
   out.innerHTML=html;
 };
+let CFG={};
+function showCfg(){const auto=CFG.mode==="auto";$("modeMan").className="sm"+(auto?"":" ok");$("modeAuto").className="sm"+(auto?" ok":"");
+  const ad=CFG.auto_dur||{n:3,u:"m"};if(!$("apN"))$("autoPick").innerHTML=durPick("ap",ad.n,ad.u);
+  $("cfgMsg").innerHTML=auto?`⚡ <b>Automatique</b>: l'client kaykhd l'code dyalo f l'email bohdo (${esc(PS10.label(ad.n,ad.u))}). <i>Khass PS27_SECRET ykon f Supabase, wla ghaybqa manuel.</i>`:`✋ <b>Manuel</b>: l'clients kaybqaw «En attente» 7tta t9blhom nta.`}
+async function loadCfg(set){try{CFG=await rpc("admin_settings",{p_key:KEY,p_set:set||null});showCfg();if(set)toast("✔ Tsjjl")}catch(e){$("cfgMsg").innerHTML='<span class="warn">'+esc(e.message)+'</span>'}}
+$("modeMan").onclick=()=>loadCfg({mode:"manual"});
+$("modeAuto").onclick=()=>loadCfg({mode:"auto"});
+$("autoSave").onclick=()=>loadCfg({auto_dur:readPick("ap")});
 $("logout").onclick=()=>logout("");
 $("saveKey").onclick=async()=>{const v=$("sec").value.trim();if(v.length<6){$("kmsg").innerHTML='<span class="warn">Dkhl l’mot de passe.</span>';return}
   KEY=v;try{await rpc("admin_list",{p_key:KEY});LS.set("ps8_key")(v);$("sec").value="";start()}catch(e){
