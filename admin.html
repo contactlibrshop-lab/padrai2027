@@ -217,9 +217,9 @@ const fmt=t=>t?new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"shor
 const fmtT=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
 const fmtCode=c=>!c?"":c.length===10?c.slice(0,4)+" "+c.slice(4,8)+" "+c.slice(8):c.slice(0,4)+" "+c.slice(4);
 const durLab=r=>r.dur_label||(r.dur!=null?DL[r.dur]:"");
-const durPick=(id,n,u)=>`<input id="${id}N" type="number" min="1" max="999" value="${n}" style="width:70px"><select id="${id}U"><option value="d"${u==="d"?" selected":""}>Jours</option><option value="m"${u==="m"?" selected":""}>Mois</option><option value="y"${u==="y"?" selected":""}>Ans</option><option value="life"${u==="life"?" selected":""}>À vie</option></select>`;
-const readPick=id=>({n:Math.max(1,parseInt($(id+"N").value)||1),u:$(id+"U").value});
-async function makeCode(email,pk){const ed=PS10.expDay(pk.n,pk.u),code=await PS10.make(CODEK,email,ed),e=PS10.expOf(ed);return {code,exp:e?new Date(e).toISOString():null,label:PS10.label(pk.n,pk.u)}}
+const durPick=(id,i)=>`<select id="${id}I">${DL.map((d,k)=>`<option value="${k}"${k===(+i||0)?" selected":""}>${d}</option>`).join("")}</select>`;
+const readPick=id=>({i:+$(id+"I").value});
+async function makeCode(email,pk){const code=await PS8.make(CODEK,email,pk.i,PS8.day()),chk=await PS8.check(CODEK,email,code);return {code,exp:chk&&chk.exp?new Date(chk.exp).toISOString():null,label:DL[pk.i]}}
 async function fnCall(body){const r=await fetch(SB_URL+"/functions/v1/signup",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json().catch(()=>({ok:false,err:"server"}))}
 async function sendMailAuto(email){const r=await fnCall({action:"send_code",key:KEY,email});if(!r.ok)throw new Error(r.err==="no_code"?"Ma kaynch code":r.err==="cle"?"Mot de passe":"Email ma tsiftch ("+(r.err||"?")+")");return r}
 async function load(silent){
@@ -301,7 +301,7 @@ $("csv").onclick=()=>{
 };
 $("chpw").onclick=async()=>{const a=$("np1").value.trim(),b=$("np2").value.trim();const pm=(h,ok)=>$("pmsg").innerHTML=`<span class="${ok?"good":"warn"}">${h}</span>`;if(a.length<6)return pm("Khass 6 7rouf 3la l'a9al.");if(a!==b)return pm("Joj mots de passe machi b7al b7al.");try{await rpc("admin_set_key",{p_key:KEY,p_new:a});KEY=a;LS.set("ps8_key")(a);$("np1").value=$("np2").value="";pm("✔ Mot de passe tbdl. Khddm b l'jdid mn daba.",1)}catch(e){pm(esc(e.message))}};
 /* ---- Zid client b yeddik ---- */
-$("mPickBox").innerHTML=durPick("mp",3,"m");$("rowPick").innerHTML=durPick("rp",3,"m");
+$("mPickBox").innerHTML=durPick("mp",1);$("rowPick").innerHTML=durPick("rp",1);
 let MAN=null;
 const mHist=()=>{let h=[];try{h=JSON.parse(LS.get("ps8_manual")||"[]")}catch(e){}return h};
 function showHist(){const h=mHist();$("mHist").innerHTML=h.length?h.slice().reverse().map(r=>`<div style="padding:6px 0;border-bottom:1px solid #22262b"><b>${esc(((r.first_name||"")+" "+(r.last_name||"")).trim()||"—")}</b> · <span class="mono">${esc(r.email)}</span> · <span class="code">${fmtCode(r.code)}</span> · ${DL[r.dur]} · ${fmt(r.at)}${r.saved?"":" · <span class='warn'>ma tsjjlch f l'liste</span>"}</div>`).join(""):"Walou mazal."}
@@ -340,8 +340,8 @@ $("tGo").onclick=async()=>{
 };
 let CFG={};
 function showCfg(){const auto=CFG.mode==="auto";$("modeMan").className="sm"+(auto?"":" ok");$("modeAuto").className="sm"+(auto?" ok":"");
-  const ad=CFG.auto_dur||{n:3,u:"m"};if(!$("apN"))$("autoPick").innerHTML=durPick("ap",ad.n,ad.u);
-  $("cfgMsg").innerHTML=auto?`⚡ <b>Automatique</b>: l'client kaykhd l'code dyalo f l'email bohdo (${esc(PS10.label(ad.n,ad.u))}). <i>Khass PS27_SECRET ykon f Supabase, wla ghaybqa manuel.</i>`:`✋ <b>Manuel</b>: l'clients kaybqaw «En attente» 7tta t9blhom nta.`}
+  const ad=CFG.auto_dur||{i:1};const ai=ad.i!=null?ad.i:1;if(!$("apI"))$("autoPick").innerHTML=durPick("ap",ai);
+  $("cfgMsg").innerHTML=auto?`⚡ <b>Automatique</b>: l'client kaykhd l'code dyalo f l'email bohdo (${esc(DL[ai]||"")}). <i>Khass PS27_SECRET ykon f Supabase, wla ghaybqa manuel.</i>`:`✋ <b>Manuel</b>: l'clients kaybqaw «En attente» 7tta t9blhom nta.`}
 async function loadCfg(set){try{CFG=await rpc("admin_settings",{p_key:KEY,p_set:set||null});showCfg();if(set)toast("✔ Tsjjl")}catch(e){$("cfgMsg").innerHTML='<span class="warn">'+esc(e.message)+'</span>'}}
 $("modeMan").onclick=()=>loadCfg({mode:"manual"});
 $("modeAuto").onclick=()=>loadCfg({mode:"auto"});
