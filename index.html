@@ -346,6 +346,7 @@ const page=()=>R().pages[R().cur];
 const T=()=>L[S.lang]||L.fr;
 
 /* ---------- licence: email + code 8 ar9am ---------- */
+const APP_VER="2027.12.18";
 const SELLER_WA="212651548444";            // ex: "2126XXXXXXXX" (bla +)
 /* shared 8-digit licence codec (PS27) */
 const PS8={
@@ -732,7 +733,7 @@ async function boot(){
   applyLang();
   await idbOpen();
   await loadLicence();
-  licRemote();window.addEventListener("online",()=>licRemote());
+  licRemote();appPing();window.addEventListener("online",()=>{licRemote();appPing()});
   try{const raw=await idb("kv","readonly",s=>s.get("state"));
     if(raw){const o=JSON.parse(raw);
       if(o&&Array.isArray(o.pages)&&o.pages.length&&!o.regs){o.regs=S.regs;o.regs[0]={name:"STYLE 01",cur:o.cur||0,pages:o.pages};o.reg=0;delete o.pages;delete o.cur}
@@ -765,6 +766,11 @@ function step(which,msg){
   aMsg(msg||"");
 }
 function showAct(msg){step(REG?"code":"reg",msg)}
+function appPing(){ // tells the server which app version this client uses
+  const em=(LICC&&LICC.email)||(REG&&REG.email);if(!em||!navigator.onLine)return;
+  const os=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?"iPhone":/Android/.test(navigator.userAgent)?(window.Capacitor?"Android APK":"Android web"):"PC";
+  fetch(SB_URL+"/rest/v1/rpc/app_ping",{method:"POST",headers:{"apikey":SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_email:em,p_ver:APP_VER,p_os:os})}).catch(()=>{});
+}
 async function licRemote(){ // online check: blocked or replaced -> lock; ok -> unlock
   if(!LICC||!LICC.email||!navigator.onLine)return null;
   try{
@@ -808,7 +814,7 @@ $("aGo").onclick=async()=>{
   const r=await licCheck(m,$("aOtp").value,now);
   if(!r){fails++;if(fails>=5)lockUntil=now+Math.min(300,30*2**(fails-5))*1000;return aMsg(`<span class="warn">${t.badOtp}</span><br><small>${t.badHint(esc(m))}</small>`)}
   if(r.exp&&r.exp<now)return aMsg(`<span class="warn">${t.expired}</span><br><small>${t.badHint(esc(m))}</small>`);
-  fails=0;LICC={email:m,exp:r.exp,maxSeen:now,code:$("aOtp").value.replace(/\D/g,"")};lsSet("ps27_lic8",LICC);
+  fails=0;LICC={email:m,exp:r.exp,maxSeen:now,code:$("aOtp").value.replace(/\D/g,"")};lsSet("ps27_lic8",LICC);appPing();
   aMsg(`<span class="okmsg">${t.okA(r.exp?fmtDate(r.exp):"")}</span>`);
   setTimeout(()=>{$("act").hidden=true;$("power").classList.remove("locked");powerOn()},1100);
 };

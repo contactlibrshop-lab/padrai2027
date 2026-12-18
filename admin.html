@@ -98,7 +98,7 @@ td select.dur{padding:6px 8px;font-size:13px;border-radius:8px}
       <div class="tools" style="align-items:center;gap:8px"><span class="note" style="margin:0">🎟 Mdda dyal l'code li ghadi t3ti (Accepter / Code):</span><span id="rowPick"></span></div>
       <div class="tools"><input id="q" placeholder="9lleb b Gmail, smiya, telephone…"><button id="refresh">↻ Actualiser</button><button id="csv">⬇ Excel</button></div>
       <div class="sheet"><table>
-        <thead><tr><th>#</th><th>Client</th><th>Gmail</th><th>Telephone</th><th>Appareil</th><th>Commande</th><th>Mdda</th><th>Code d'activation</th><th>7ta</th><th>Prix</th><th>Envoyer</th></tr></thead>
+        <thead><tr><th>#</th><th>Client</th><th>Gmail</th><th>Telephone</th><th>Appareil</th><th>App</th><th>Commande</th><th>Mdda</th><th>Code d'activation</th><th>7ta</th><th>Prix</th><th>Envoyer</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
       <div class="lg"><span><i style="background:var(--yel)"></i>En attente: mazal ma khllsch</span><span><i style="background:var(--grn)"></i>Livré: khlls w tsift lih l'code</span><span><i style="background:var(--red)"></i>Refusé</span></div>
@@ -241,13 +241,14 @@ function render(){
     <td class="mono">${esc(r.email)}${r.email_verified?' <span title="E-mail w numéro mt2kkdin" style="color:var(--grn)">✅</span>':' <span title="Ma mt2kkedch: tsjjl mn l\'app l9dima" style="color:var(--yel)">⚠️</span>'}</td>
     <td class="mono">${esc(r.phone||"—")}</td>
     <td>${esc(r.platform||"—")}</td>
+    <td style="white-space:nowrap">${r.app_seen?`<span title="Akhir mra 7ell l'app">🟢 ${esc(r.app_ver||"")}<br><small>${esc(r.app_os||"")} · ${fmtT(r.app_seen)}</small></span>`:`<span title="L'app l9dima (ma katsifetch l'version) wla 3mmrha t7llat">🟠 9dima / ma t7llatch</span>`}</td>
     <td><select class="pill ${r.status}" data-act="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${r.status===k?"selected":""}>${v}</option>`).join("")}</select></td>
     <td>${esc(durLab(r))||"—"}</td>
     <td>${r.code?`<span class="code">${fmtCode(r.code)}</span>`:`<span class="code none">—</span>`}</td>
     <td class="mono">${r.code?(r.exp?fmt(r.exp)+`<div class="left">${left>=0?left+" iyam b9at":"salat"}</div>`:"À vie"):""}</td>
     <td><input class="mono" data-act="price" inputmode="numeric" value="${r.price??""}" placeholder="DH" style="width:80px;padding:6px 8px;font-size:13px"></td>
     <td>${r.code?`<button class="sm wa" data-act="mail" style="background:linear-gradient(180deg,#ea4335,#b3261e);border-color:#ea4335">📩 Email</button> <button class="sm wa" data-act="wa">WhatsApp</button> <button class="sm" data-act="copy">Copier</button> <button class="sm" data-act="code">🎟 Code jdid</button>`:`<button class="sm wa" data-act="accept">✅ Accepter + 📩</button> <button class="sm" data-act="code">🎟 Code</button>${r.email_verified?"":` <button class="sm" data-act="link" title="Sift lih lien d l'inscription f WhatsApp">🔗 Lien</button>`}`} <button class="sm" data-act="block" style="${r.blocked?"background:#3a1414;border-color:#e5484d;color:#ff8d8f":""}">${r.blocked?"🔓 Débloquer":"🔒 Bloquer"}</button> <button class="sm" data-act="del" title="Ms7">✕</button></td>
-    </tr>`}).join(""):`<tr><td colspan="11" class="empty">Mazal ma kayn 7tta client. Mlli chi wa7d ydkhl b Gmail f l'app, ghayban hna.</td></tr>`;
+    </tr>`}).join(""):`<tr><td colspan="12" class="empty">Mazal ma kayn 7tta client. Mlli chi wa7d ydkhl b Gmail f l'app, ghayban hna.</td></tr>`;
 }
 const rowOf=el=>ROWS.find(r=>r.email===el.closest("tr").dataset.e);
 async function save(r,patch){
