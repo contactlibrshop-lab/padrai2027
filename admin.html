@@ -238,7 +238,7 @@ function render(){
     return `<tr class="${r.status}${r.blocked?" blk":""}" data-e="${esc(r.email)}">
     <td>${i+1}</td>
     <td class="who"><b>${esc(((r.first_name||"")+" "+(r.last_name||"")).trim()||"—")}</b><span>${fmtT(r.created_at)}</span></td>
-    <td class="mono">${esc(r.email)}${r.email_verified?' <span title="E-mail vérifié" style="color:var(--grn)">✅</span>':''}</td>
+    <td class="mono">${esc(r.email)}${r.email_verified?' <span title="E-mail w numéro mt2kkdin" style="color:var(--grn)">✅</span>':' <span title="Ma mt2kkedch: tsjjl mn l\'app l9dima" style="color:var(--yel)">⚠️</span>'}</td>
     <td class="mono">${esc(r.phone||"—")}</td>
     <td>${esc(r.platform||"—")}</td>
     <td><select class="pill ${r.status}" data-act="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${r.status===k?"selected":""}>${v}</option>`).join("")}</select></td>
@@ -246,7 +246,7 @@ function render(){
     <td>${r.code?`<span class="code">${fmtCode(r.code)}</span>`:`<span class="code none">—</span>`}</td>
     <td class="mono">${r.code?(r.exp?fmt(r.exp)+`<div class="left">${left>=0?left+" iyam b9at":"salat"}</div>`:"À vie"):""}</td>
     <td><input class="mono" data-act="price" inputmode="numeric" value="${r.price??""}" placeholder="DH" style="width:80px;padding:6px 8px;font-size:13px"></td>
-    <td>${r.code?`<button class="sm wa" data-act="mail" style="background:linear-gradient(180deg,#ea4335,#b3261e);border-color:#ea4335">📩 Email</button> <button class="sm wa" data-act="wa">WhatsApp</button> <button class="sm" data-act="copy">Copier</button> <button class="sm" data-act="code">🎟 Code jdid</button>`:`<button class="sm wa" data-act="accept">✅ Accepter + 📩</button> <button class="sm" data-act="code">🎟 Code</button>`} <button class="sm" data-act="block" style="${r.blocked?"background:#3a1414;border-color:#e5484d;color:#ff8d8f":""}">${r.blocked?"🔓 Débloquer":"🔒 Bloquer"}</button> <button class="sm" data-act="del" title="Ms7">✕</button></td>
+    <td>${r.code?`<button class="sm wa" data-act="mail" style="background:linear-gradient(180deg,#ea4335,#b3261e);border-color:#ea4335">📩 Email</button> <button class="sm wa" data-act="wa">WhatsApp</button> <button class="sm" data-act="copy">Copier</button> <button class="sm" data-act="code">🎟 Code jdid</button>`:`<button class="sm wa" data-act="accept">✅ Accepter + 📩</button> <button class="sm" data-act="code">🎟 Code</button>${r.email_verified?"":` <button class="sm" data-act="link" title="Sift lih lien d l'inscription f WhatsApp">🔗 Lien</button>`}`} <button class="sm" data-act="block" style="${r.blocked?"background:#3a1414;border-color:#e5484d;color:#ff8d8f":""}">${r.blocked?"🔓 Débloquer":"🔒 Bloquer"}</button> <button class="sm" data-act="del" title="Ms7">✕</button></td>
     </tr>`}).join(""):`<tr><td colspan="11" class="empty">Mazal ma kayn 7tta client. Mlli chi wa7d ydkhl b Gmail f l'app, ghayban hna.</td></tr>`;
 }
 const rowOf=el=>ROWS.find(r=>r.email===el.closest("tr").dataset.e);
@@ -281,6 +281,10 @@ $("rows").addEventListener("click",async e=>{
     return}
   if(b.dataset.act==="copy"){try{await navigator.clipboard.writeText(msgFor(r));toast("✔ Message tcopia")}catch(err){toast("Copier ma khdmch")}}
   if(b.dataset.act==="mail"){b.disabled=true;try{await sendMailAuto(r.email);r.status="livre";render();toast("✔ L'code tsift f l'email l "+r.email)}catch(err){b.disabled=false;toast("⚠ "+err.message)}}
+  if(b.dataset.act==="link"){let ph=(r.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="212"+ph.slice(1);
+    const n=(r.first_name||"").trim();
+    const m=`Salam${n?" "+n:""} 👋\nباش نعطيوك كود التفعيل ديال PAD SIMO 2027، سجل من هاد الرابط وأكد الإيميل والنمرة ديالك:\nhttps://simopianist.com/telecharger.html\nمن بعد غادي يوصلك الكود. شكرا 🙏`;
+    window.open((ph?"https://wa.me/"+ph:"https://wa.me/")+"?text="+encodeURIComponent(m),"_blank");return}
   if(b.dataset.act==="wa"){
     let ph=(r.phone||"").replace(/\D/g,"");if(ph.startsWith("00"))ph=ph.slice(2);else if(ph.startsWith("0"))ph="212"+ph.slice(1);
     window.open((ph?"https://wa.me/"+ph:"https://wa.me/")+"?text="+encodeURIComponent(msgFor(r)),"_blank");
